@@ -27,9 +27,15 @@
         <ion-card-title>{{ currentPost.title }}</ion-card-title>
       </ion-card-header>
       <ion-card-content>
-        <p>{{ currentPost.body }}</p>
+        <p class="post-details">{{ currentPost.body }}</p>
         <ion-button expand="block" [routerLink]="['/posts', currentPost.id, 'comments']">
           View Comments
+        </ion-button>
+        <ion-button expand="block" fill="outline" [routerLink]="['/posts', currentPost.id, 'edit']">
+          Edit Post
+        </ion-button>
+        <ion-button expand="block" color="danger" [routerLink]="['/posts', currentPost.id, 'delete']">
+          Delete Post
         </ion-button>
       </ion-card-content>
     </ion-card>

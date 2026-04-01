@@ -1,0 +1,23 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="'/posts/' + postId"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Delete Post</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <h2>Are you sure?</h2>
+
+  @if (post(); as currentPost) {
+    <p>You are deleting: <strong>{{ currentPost.title }}</strong></p>
+  }
+
+  <ion-button expand="block" color="danger" (click)="confirmDelete()" [disabled]="isLoading()">
+    Delete Post
+  </ion-button>
+  <ion-button expand="block" fill="outline" [routerLink]="['/posts', postId]">
+    Cancel
+  </ion-button>
+</ion-content>

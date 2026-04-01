@@ -1,5 +1,6 @@
 import { Component, OnInit, inject } from '@angular/core';
 import {
+  IonButton,
   IonContent,
   IonHeader,
   IonItem,
@@ -19,6 +20,7 @@ import { PostService } from '../services/post-service';
   standalone: true,
   imports: [
     RouterLink,
+    IonButton,
     IonContent,
     IonHeader,
     IonItem,

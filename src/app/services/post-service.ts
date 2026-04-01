@@ -7,30 +7,19 @@ import { Post, Comment } from '../models';
 
 export class PostService {
 
-  // states
-  private readonly postsState = signal<Post[]>([]);
-  private readonly selectedPostState = signal<Post | null>(null);
-  private readonly commentsState = signal<Comment[]>([]);
-
-  public readonly posts = this.postsState.asReadonly();
-  public readonly selectedPost = this.selectedPostState.asReadonly();
-  public readonly comments = this.commentsState.asReadonly();
-  public isLoading = signal<boolean>(false);
-  public error = signal<string | null>(null);
-
   // Mock Data
   private postsData: Post[] = [
   {
     "userId": 1,
     "id": 1,
-    "title": "sunt aut facere repellat provident occaecati excepturi optio reprehenderit",
-    "body": "quia et suscipit\nsuscipit recusandae consequuntur expedita et cum\nreprehenderit molestiae ut ut quas totam\nnostrum rerum est autem sunt rem eveniet architecto"
+    "title": "This is my first post",
+    "body": "there are many variations of passages of Lorem Ipsum available, but the majority have suffered alteration in some form, by injected humour, or randomised words which don't look even slightly believable\nif you are going to use a passage of Lorem Ipsum, you need to be sure there isn't anything embarrassing hidden in the middle of text\nall the Lorem Ipsum generators on the Internet tend to repeat predefined chunks as necessary, making this the first true generator on the Internet\nit uses a dictionary of over 200 Latin words, combined with a handful of model sentence structures, to generate Lorem Ipsum which looks reasonable\nmany desktop publishing packages and web page editors now use Lorem Ipsum as their default model text, and a search for 'lorem ipsum' will uncover many web sites still in their infancy\nvarious versions have evolved over the years, sometimes by accident, sometimes on purpose (injected humour and the like)"
   },
   {
     "userId": 1,
     "id": 2,
-    "title": "qui est esse",
-    "body": "est rerum tempore vitae\nsequi sint nihil reprehenderit dolor beatae ea dolores neque\nfugiat blanditiis voluptate porro vel nihil molestiae ut reiciendis\nqui aperiam non debitis possimus qui neque nisi nulla"
+    "title": "This is my second post",
+    "body": "English versions of Lorem Ipsum\nLorem Ipsum comes from sections 1.10.32 and 1.10.33 of \"de Finibus Bonorum et Malorum\" (The Extremes of Good and Evil) by Cicero, written in 45 BC\nThis book is a treatise on the theory of ethics, very popular during the Renaissance\nThe first line of Lorem Ipsum, \"Lorem ipsum dolor sit amet..\", comes from a line in section 1.10.32"
   },
 ];
 
@@ -100,6 +89,19 @@ export class PostService {
   }
 ]
 
+
+// states
+  private readonly postsState = signal<Post[]>([]);
+  private readonly selectedPostState = signal<Post | null>(null);
+  private readonly commentsState = signal<Comment[]>([]);
+
+  public readonly posts = this.postsState.asReadonly();
+  public readonly selectedPost = this.selectedPostState.asReadonly();
+  public readonly comments = this.commentsState.asReadonly();
+  public isLoading = signal<boolean>(false);
+  public error = signal<string | null>(null);
+  
+
   constructor() {}
 
   async loadPosts() {
@@ -157,19 +159,64 @@ export class PostService {
     }
   }
 
+  // update post by id
+  async updatePostById(id: number, updatedPost: Omit<Post, 'id'>) {
+    this.isLoading.set(true);
+    this.error.set(null);
+    try {
+      const postIndex = this.postsData.findIndex(post => post.id === id);
+      if (postIndex === -1) {
+        this.error.set('Post not found');
+        return;
+      }
+      this.postsData[postIndex] = { ...this.postsData[postIndex], ...updatedPost };
+      const data: Post = await this.simulateNetwork(this.postsData[postIndex]);
+      this.selectedPostState.set(data);
+      this.postsState.set([...this.postsData]);
+    } catch (err) {
+      this.error.set('Failed to update post');
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
 
-  // async addPost(post: Omit<Post, 'id'>) {
-  //   this.isLoading.set(true);
-  //   try {
-  //     const newPost: Post = { ...post, id: Date.now() };
-  //     const data = await this.simulateNetwork(newPost);
-  //     this.posts.update(posts => [...posts, data]);
-  //   } catch (err) {
-  //     this.error.set('Failed to add post');
-  //   } finally {
-  //     this.isLoading.set(false);
-  //   }
-  // }
+  // delete post by id
+  async deletePostById(id: number) {
+    this.isLoading.set(true);
+    this.error.set(null);
+    try {
+      const postIndex = this.postsData.findIndex(post => post.id === id);
+      if (postIndex === -1) {
+        this.error.set('Post not found');
+        return;
+      }
+      this.postsData.splice(postIndex, 1);
+      this.selectedPostState.set(null);
+      this.commentsState.set([]);
+      this.postsState.set([...this.postsData]);
+    } catch (err) {
+      this.error.set('Failed to delete post');
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
+
+  async createPost(post: Omit<Post, 'id'>) {
+    this.isLoading.set(true);
+    this.error.set(null);
+    try {
+      const newPost: Post = { ...post, id: Date.now() };
+      const data = await this.simulateNetwork(newPost);
+      this.postsData = [...this.postsData, data];
+      this.postsState.set([...this.postsData]);
+      this.selectedPostState.set(data);
+    } catch (err) {
+      this.error.set('Failed to add post');
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
 
   private simulateNetwork<T>(data: T): Promise<T> {
     return new Promise((resolve) => {

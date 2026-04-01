@@ -5,6 +5,10 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
+  <ion-button expand="block" class="create-button" [routerLink]="['/posts/create']">
+    Create Post
+  </ion-button>
+
   @if (!isLoading() && !error()) {
     <ion-list>
       @for (post of posts(); track post.id) {

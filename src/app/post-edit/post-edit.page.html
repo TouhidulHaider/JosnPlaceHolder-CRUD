@@ -1,0 +1,31 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="'/posts/' + postId"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Edit Post</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <form [formGroup]="form" (ngSubmit)="submit()" class="form-wrapper">
+    <ion-item>
+      <ion-label position="stacked">User Id</ion-label>
+      <ion-input type="number" formControlName="userId"></ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="stacked">Title</ion-label>
+      <ion-input formControlName="title"></ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="stacked">Body</ion-label>
+      <ion-textarea formControlName="body" rows="8"></ion-textarea>
+    </ion-item>
+
+    <ion-button expand="block" type="submit" [disabled]="form.invalid || isLoading()">
+      Save Changes
+    </ion-button>
+  </form>
+</ion-content>
