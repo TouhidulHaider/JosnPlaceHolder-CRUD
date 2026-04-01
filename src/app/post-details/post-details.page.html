@@ -1,0 +1,37 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/posts"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Post Details</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  @if (isLoading()) {
+    <div class="state">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Loading post...</p>
+    </div>
+  }
+
+  @if (error(); as errorMessage) {
+    <div class="state">
+      <p>{{ errorMessage }}</p>
+    </div>
+  }
+
+  @if (!isLoading() && !error() && post(); as currentPost) {
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>{{ currentPost.title }}</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <p>{{ currentPost.body }}</p>
+        <ion-button expand="block" [routerLink]="['/posts', currentPost.id, 'comments']">
+          View Comments
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+  }
+</ion-content>

@@ -1,0 +1,43 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="'/posts/' + (selectedPost()?.id ?? '')"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Comments</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  @if (isLoading()) {
+    <div class="state">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Loading comments...</p>
+    </div>
+  }
+
+  @if (error(); as errorMessage) {
+    <div class="state">
+      <p>{{ errorMessage }}</p>
+    </div>
+  }
+
+  @if (!isLoading() && !error()) {
+    <div class="page-content">
+      @if (selectedPost(); as post) {
+        <h2>{{ post.title }}</h2>
+      }
+
+      <ion-list>
+        @for (comment of comments(); track comment.id) {
+          <ion-item>
+            <ion-label>
+              <h3>{{ comment.name }}</h3>
+              <p><strong>{{ comment.email }}</strong></p>
+              <p>{{ comment.body }}</p>
+            </ion-label>
+          </ion-item>
+        }
+      </ion-list>
+    </div>
+  }
+</ion-content>

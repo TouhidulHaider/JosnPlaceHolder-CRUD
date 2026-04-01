@@ -1,0 +1,37 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Posts</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  @if (!isLoading() && !error()) {
+    <ion-list>
+      @for (post of posts(); track post.id) {
+        <ion-item
+          button
+          detail="true"
+          [routerLink]="['/posts', post.id]"
+        >
+          <ion-label>
+            <h2>{{ post.title }}</h2>
+            <p>{{ post.body }}</p>
+          </ion-label>
+        </ion-item>
+      }
+    </ion-list>
+  }
+
+  @if (isLoading()) {
+    <div class="state">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Loading posts...</p>
+    </div>
+  }
+
+  @if (error(); as errorMessage) {
+    <div class="state">
+      <p>{{ errorMessage }}</p>
+    </div>
+  }
+</ion-content>
